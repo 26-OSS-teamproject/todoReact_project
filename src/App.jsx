@@ -1,3 +1,5 @@
+import useHolidays from "./hooks/useHolidays";
+import TaskCalendar from "./components/TaskCalendar";
 import { useState, useRef, useEffect } from "react";
 import Form from "./components/Form";
 import FilterButton from "./components/FilterButton";
@@ -36,6 +38,7 @@ const CATEGORY_NAMES = [
 ];
 
 function App(props) {
+  const { holidays } = useHolidays();
   const [tasks, setTasks] = useState([]);
   const [filter, setFilter] = useState("All");
   const [searchQuery, setSearchQuery] = useState("");
@@ -131,7 +134,7 @@ function App(props) {
     }
   }
 
-  // PATCH : 완료 상태 변경
+    // PUT : 완료 상태 변경
   async function toggleTaskCompleted(id) {
     try {
       const task = tasks.find((task) => task.id === id);
@@ -139,11 +142,12 @@ function App(props) {
       if (!task) return;
 
       const response = await fetch(`${API_URL}/${id}`, {
-        method: "PATCH",
+        method: "PUT",
         headers: {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
+          ...task,
           completed: !task.completed,
         }),
       });
@@ -160,6 +164,11 @@ function App(props) {
   }
 
   const keyword = searchQuery.trim().toLowerCase();
+
+  const calendarTasks = tasks
+    .filter(FILTER_MAP[filter])
+    .filter((task) => category === "All" || task.category === category)
+    .filter((task) => task.name.toLowerCase().includes(keyword));
 
   const taskList = tasks
     ?.filter(FILTER_MAP[filter])
@@ -213,6 +222,7 @@ function App(props) {
         <HolidayList semesterEnd={SEMESTER.end} />
         <SemesterProgress semesterStart={SEMESTER.start} semesterEnd={SEMESTER.end} />
       </div>
+      <TaskCalendar tasks={calendarTasks} holidays={holidays} />
       <Form addTask={addTask} />
       <SearchBar query={searchQuery} onSearch={setSearchQuery} />
       <div className="filters btn-group stack-exception">{filterList}</div>
