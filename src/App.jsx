@@ -9,7 +9,7 @@ import HolidayList from "./components/HolidayList";
 import SemesterProgress from "./components/SemesterProgress";
 
 const API_URL = "https://6b12a9b0346a7b14ea7549cd.mockapi.io/studyPlanner";
-
+const PAGE_SIZE = 10;
 const SEMESTER = { start: "2026-09-01", end: "2026-12-20" };
 
 function usePrevious(value) {
@@ -36,6 +36,7 @@ function App(props) {
   const [searchQuery, setSearchQuery] = useState("");
   const [category, setCategory] = useState("All");
   const [sortByDeadline, setSortByDeadline] = useState(false);
+  const [page, setPage] = useState(1);
 
   // GET : 할 일 데이터 가져오기
   async function loadTasks() {
@@ -169,7 +170,14 @@ function App(props) {
       return new Date(a.date) - new Date(b.date);
     });
 
-  const taskList = visibleTasks.map((task) => (
+  const totalPages = Math.max(1, Math.ceil(visibleTasks.length / PAGE_SIZE));
+  const currentPage = Math.min(page, totalPages);
+  const pagedTasks = visibleTasks.slice(
+    (currentPage - 1) * PAGE_SIZE,
+    currentPage * PAGE_SIZE,
+  );
+
+  const taskList = pagedTasks.map((task) => (
     <Todo
       id={task.id}
       name={task.name}
@@ -183,6 +191,10 @@ function App(props) {
     />
   ));
 
+  useEffect(() => {
+    setPage(1);
+  }, [filter, searchQuery, category, sortByDeadline]);
+
   const filterList = FILTER_NAMES.map((name) => (
     <FilterButton
       key={name}
@@ -193,7 +205,7 @@ function App(props) {
   ));
 
   const tasksNoun = taskList.length !== 1 ? "tasks" : "task";
-  const headingText = `총 ${taskList.length}개의 일정`;
+  const headingText = `총 ${visibleTasks.length}개의 일정`;
 
   const listHeadingRef = useRef(null);
   const prevTaskLength = usePrevious(tasks.length);
@@ -259,6 +271,37 @@ function App(props) {
       >
         {taskList}
       </ul>
+      {totalPages > 1 && (
+        <nav className="pagination" aria-label="할 일 페이지">
+          <button
+            type="button"
+            className="btn"
+            disabled={currentPage === 1}
+            onClick={() => setPage(currentPage - 1)}
+          >
+            이전
+          </button>
+          {Array.from({ length: totalPages }, (_, i) => i + 1).map((n) => (
+            <button
+              type="button"
+              className="btn"
+              key={n}
+              aria-current={n === currentPage ? "page" : undefined}
+              onClick={() => setPage(n)}
+            >
+              {n}
+            </button>
+          ))}
+          <button
+            type="button"
+            className="btn"
+            disabled={currentPage === totalPages}
+            onClick={() => setPage(currentPage + 1)}
+          >
+            다음
+          </button>
+        </nav>
+      )}
     </div>
   );
 }

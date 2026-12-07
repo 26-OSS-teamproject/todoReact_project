@@ -567,3 +567,21 @@ body {
   color: #888;
   text-decoration: line-through;
 }
+
+.pagination {
+  display: flex;
+  justify-content: center;
+  gap: 0.6rem;
+}
+.pagination .btn {
+  min-width: 4.4rem;
+  padding: 0.4rem 1rem;
+}
+.pagination .btn[aria-current="page"] {
+  background: #1a1a1a;
+  color: #fff;
+}
+.pagination .btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
