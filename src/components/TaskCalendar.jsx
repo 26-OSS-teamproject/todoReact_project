@@ -16,7 +16,7 @@ function getColor(task) {
   return CATEGORY_COLORS[task.category] || "#4d4d4d";
 }
 
-function TaskCalendar({ tasks, holidays = [] }) {
+function TaskCalendar({ tasks, holidays = [], onSelectTask }) {
   const taskEvents = tasks
     .filter((task) => task.date)
     .map((task) => ({
@@ -42,10 +42,14 @@ function TaskCalendar({ tasks, holidays = [] }) {
       ?.scrollIntoView({ behavior: "smooth", block: "center" });
   }
 
+  function handleEventClick(info) {
+    onSelectTask?.(info.event.id);
+  }
+
   return (
     <section className="calendar-card">
       <h2>마감 달력</h2>
-      
+
       <FullCalendar
         plugins={[dayGridPlugin]}
         initialView="dayGridMonth"

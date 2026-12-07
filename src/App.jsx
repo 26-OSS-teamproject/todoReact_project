@@ -9,7 +9,7 @@ import HolidayList from "./components/HolidayList";
 import SemesterProgress from "./components/SemesterProgress";
 
 const API_URL = "https://6b12a9b0346a7b14ea7549cd.mockapi.io/studyPlanner";
-
+const PAGE_SIZE = 10;
 const SEMESTER = { start: "2026-09-01", end: "2026-12-20" };
 
 function usePrevious(value) {
@@ -21,21 +21,13 @@ function usePrevious(value) {
 }
 
 const FILTER_MAP = {
-  "전체": () => true,
+  전체: () => true,
   "진행 중": (task) => !task.completed,
-  "완료": (task) => task.completed,
+  완료: (task) => task.completed,
 };
 
 const FILTER_NAMES = Object.keys(FILTER_MAP);
-const CATEGORY_NAMES = [
-  "All",
-  "시험",
-  "퀴즈",
-  "과제",
-  "팀플",
-  "발표",
-  "기타",
-];
+const CATEGORY_NAMES = ["All", "시험", "퀴즈", "과제", "팀플", "발표", "기타"];
 
 function App(props) {
   const { holidays } = useHolidays();
@@ -44,6 +36,8 @@ function App(props) {
   const [searchQuery, setSearchQuery] = useState("");
   const [category, setCategory] = useState("All");
   const [sortByDeadline, setSortByDeadline] = useState(false);
+  const [page, setPage] = useState(1);
+  const [focusedId, setFocusedId] = useState(null);
 
   // GET : 할 일 데이터 가져오기
   async function loadTasks() {
@@ -165,34 +159,68 @@ function App(props) {
 
   const keyword = searchQuery.trim().toLowerCase();
 
-  const calendarTasks = tasks
+  const now = new Date();
+  const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+  const visibleTasks = tasks
     .filter(FILTER_MAP[filter])
-    .filter((task) => category === "All" || task.category === category)
-    .filter((task) => task.name.toLowerCase().includes(keyword));
-
-  const taskList = tasks
-    ?.filter(FILTER_MAP[filter])
     .filter((task) => task.name.toLowerCase().includes(keyword))
     .filter((task) => category === "All" || task.category === category)
     .sort((a, b) => {
+      if (a.completed !== b.completed) return a.completed ? 1 : -1;
       if (!sortByDeadline) return 0;
       if (!a.date) return 1;
       if (!b.date) return -1;
-      return new Date(a.date) - new Date(b.date);
-    })
-    .map((task) => (
-      <Todo
-        id={task.id}
-        name={task.name}
-        completed={task.completed}
-        key={task.id}
-        date={task.date}
-        category={task.category}
-        toggleTaskCompleted={toggleTaskCompleted}
-        deleteTask={deleteTask}
-        editTask={editTask}
-      />
-    ));
+
+      const aPast = a.date < today;
+      const bPast = b.date < today;
+      if (aPast !== bPast) return aPast ? 1 : -1;
+
+      return aPast
+        ? b.date.localeCompare(a.date)
+        : a.date.localeCompare(b.date);
+    });
+
+  const totalPages = Math.max(1, Math.ceil(visibleTasks.length / PAGE_SIZE));
+  const currentPage = Math.min(page, totalPages);
+  const pagedTasks = visibleTasks.slice(
+    (currentPage - 1) * PAGE_SIZE,
+    currentPage * PAGE_SIZE,
+  );
+
+  const taskList = pagedTasks.map((task) => (
+    <Todo
+      id={task.id}
+      name={task.name}
+      completed={task.completed}
+      key={task.id}
+      date={task.date}
+      category={task.category}
+      toggleTaskCompleted={toggleTaskCompleted}
+      deleteTask={deleteTask}
+      editTask={editTask}
+      highlighted={task.id === focusedId}
+    />
+  ));
+
+  useEffect(() => {
+    setPage(1);
+  }, [filter, searchQuery, category, sortByDeadline]);
+
+  function focusTask(id) {
+    const index = visibleTasks.findIndex((task) => task.id === id);
+    if (index === -1) return;
+    setPage(Math.floor(index / PAGE_SIZE) + 1);
+    setFocusedId(id);
+  }
+
+  useEffect(() => {
+    if (!focusedId) return;
+    const target = document.getElementById(focusedId);
+    target?.scrollIntoView({ behavior: "smooth", block: "center" });
+    target?.focus({ preventScroll: true });
+    const timer = setTimeout(() => setFocusedId(null), 2000);
+    return () => clearTimeout(timer);
+  }, [focusedId, currentPage]);
 
   const filterList = FILTER_NAMES.map((name) => (
     <FilterButton
@@ -204,7 +232,7 @@ function App(props) {
   ));
 
   const tasksNoun = taskList.length !== 1 ? "tasks" : "task";
-  const headingText = `총 ${taskList.length}개의 일정`;
+  const headingText = `총 ${visibleTasks.length}개의 일정`;
 
   const listHeadingRef = useRef(null);
   const prevTaskLength = usePrevious(tasks.length);
@@ -220,9 +248,16 @@ function App(props) {
       <h1>Why not Today?</h1>
       <div className="info-row">
         <HolidayList semesterEnd={SEMESTER.end} />
-        <SemesterProgress semesterStart={SEMESTER.start} semesterEnd={SEMESTER.end} />
+        <SemesterProgress
+          semesterStart={SEMESTER.start}
+          semesterEnd={SEMESTER.end}
+        />
       </div>
-      <TaskCalendar tasks={calendarTasks} holidays={holidays} />
+      <TaskCalendar
+        tasks={visibleTasks}
+        holidays={holidays}
+        onSelectTask={focusTask}
+      />{" "}
       <Form addTask={addTask} />
       <SearchBar query={searchQuery} onSearch={setSearchQuery} />
       <div className="filters btn-group stack-exception">{filterList}</div>
@@ -245,10 +280,10 @@ function App(props) {
             style={
               category === name
                 ? {
-                  backgroundColor: CATEGORY_COLORS[name],
-                  borderColor: CATEGORY_COLORS[name],
-                  color: "white",
-                }
+                    backgroundColor: CATEGORY_COLORS[name],
+                    borderColor: CATEGORY_COLORS[name],
+                    color: "white",
+                  }
                 : undefined
             }
             onClick={() => setCategory(category === name ? "All" : name)}
@@ -267,6 +302,37 @@ function App(props) {
       >
         {taskList}
       </ul>
+      {totalPages > 1 && (
+        <nav className="pagination" aria-label="할 일 페이지">
+          <button
+            type="button"
+            className="btn"
+            disabled={currentPage === 1}
+            onClick={() => setPage(currentPage - 1)}
+          >
+            이전
+          </button>
+          {Array.from({ length: totalPages }, (_, i) => i + 1).map((n) => (
+            <button
+              type="button"
+              className="btn"
+              key={n}
+              aria-current={n === currentPage ? "page" : undefined}
+              onClick={() => setPage(n)}
+            >
+              {n}
+            </button>
+          ))}
+          <button
+            type="button"
+            className="btn"
+            disabled={currentPage === totalPages}
+            onClick={() => setPage(currentPage + 1)}
+          >
+            다음
+          </button>
+        </nav>
+      )}
     </div>
   );
 }
