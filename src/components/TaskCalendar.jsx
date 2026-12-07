@@ -2,7 +2,7 @@ import FullCalendar from "@fullcalendar/react";
 import dayGridPlugin from "@fullcalendar/daygrid";
 import koLocale from "@fullcalendar/core/locales/ko";
 
-const CATEGORY_COLORS = {
+export const CATEGORY_COLORS = {
   시험: "#7c3aed",
   퀴즈: "#db2777",
   과제: "#2563eb",

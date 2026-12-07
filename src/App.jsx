@@ -1,5 +1,5 @@
 import useHolidays from "./hooks/useHolidays";
-import TaskCalendar from "./components/TaskCalendar";
+import TaskCalendar, { CATEGORY_COLORS } from "./components/TaskCalendar";
 import { useState, useRef, useEffect } from "react";
 import Form from "./components/Form";
 import FilterButton from "./components/FilterButton";
@@ -21,9 +21,9 @@ function usePrevious(value) {
 }
 
 const FILTER_MAP = {
-  All: () => true,
-  Active: (task) => !task.completed,
-  Completed: (task) => task.completed,
+  "전체": () => true,
+  "진행 중": (task) => !task.completed,
+  "완료": (task) => task.completed,
 };
 
 const FILTER_NAMES = Object.keys(FILTER_MAP);
@@ -40,12 +40,12 @@ const CATEGORY_NAMES = [
 function App(props) {
   const { holidays } = useHolidays();
   const [tasks, setTasks] = useState([]);
-  const [filter, setFilter] = useState("All");
+  const [filter, setFilter] = useState("전체");
   const [searchQuery, setSearchQuery] = useState("");
   const [category, setCategory] = useState("All");
   const [sortByDeadline, setSortByDeadline] = useState(false);
 
-   // GET : 할 일 데이터 가져오기
+  // GET : 할 일 데이터 가져오기
   async function loadTasks() {
     try {
       const response = await fetch(API_URL);
@@ -134,7 +134,7 @@ function App(props) {
     }
   }
 
-    // PUT : 완료 상태 변경
+  // PUT : 완료 상태 변경
   async function toggleTaskCompleted(id) {
     try {
       const task = tasks.find((task) => task.id === id);
@@ -204,7 +204,7 @@ function App(props) {
   ));
 
   const tasksNoun = taskList.length !== 1 ? "tasks" : "task";
-  const headingText = `${taskList.length} ${tasksNoun} remaining`;
+  const headingText = `총 ${taskList.length}개의 일정`;
 
   const listHeadingRef = useRef(null);
   const prevTaskLength = usePrevious(tasks.length);
@@ -242,6 +242,15 @@ function App(props) {
             className="btn toggle-btn"
             key={name}
             aria-pressed={category === name}
+            style={
+              category === name
+                ? {
+                  backgroundColor: CATEGORY_COLORS[name],
+                  borderColor: CATEGORY_COLORS[name],
+                  color: "white",
+                }
+                : undefined
+            }
             onClick={() => setCategory(category === name ? "All" : name)}
           >
             {name}
