@@ -9,6 +9,22 @@ function usePrevious(value) {
   return ref.current;
 }
 
+function getDDay(dateStr) {
+  if (!dateStr) return null;
+  const [y, m, d] = dateStr.split("-").map(Number);
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  return Math.round((new Date(y, m - 1, d) - today) / 86400000);
+}
+
+function getDDayClass(dDay, completed) {
+  if (completed) return "dday dday-done";
+  if (dDay < 0) return "dday dday-over";
+  if (dDay <= 1) return "dday dday-urgent";
+  if (dDay <= 3) return "dday dday-soon";
+  return "dday";
+}
+
 function Todo(props) {
   const [isEditing, setEditing] = useState(false);
   const [newName, setNewName] = useState("");
@@ -17,7 +33,7 @@ function Todo(props) {
 
   const editFieldRef = useRef(null);
   const editButtonRef = useRef(null);
-
+  const dDay = getDDay(props.date);
   const wasEditing = usePrevious(isEditing);
 
   function handleChange(event) {
@@ -38,7 +54,7 @@ function Todo(props) {
     props.editTask(props.id, {
       name: newName,
       date: newDate,
-      category: newCategory
+      category: newCategory,
     });
 
     setNewName("");
@@ -94,7 +110,8 @@ function Todo(props) {
         <button
           type="button"
           className="btn todo-cancel"
-          onClick={() => setEditing(false)}>
+          onClick={() => setEditing(false)}
+        >
           Cancel
         </button>
         <button type="submit" className="btn btn__primary todo-edit">
@@ -117,17 +134,25 @@ function Todo(props) {
         <label className="todo-label" htmlFor={props.id}>
           <span
             className="todo-category"
-            style={  // jsx style 객체를 사용하여 카테고리 색상을 적용
-              { // 객체
+            style={
+              // jsx style 객체를 사용하여 카테고리 색상을 적용
+              {
+                // 객체
                 backgroundColor: CATEGORY_COLORS[props.category],
                 borderColor: CATEGORY_COLORS[props.category],
                 color: CATEGORY_COLORS[props.category] ? "white" : undefined,
               }
-            }>{props.category}</span>
-          <span className="todo-name">{props.name}</span>
-          <span className="todo-date">
-            마감일: {props.date}
+            }
+          >
+            {props.category}
           </span>
+          <span className="todo-name">{props.name}</span>
+          {props.date && <span className="todo-date">{props.date}</span>}
+          {dDay !== null && (
+            <span className={getDDayClass(dDay, props.completed)}>
+              {dDay === 0 ? "D-Day" : dDay > 0 ? `D-${dDay}` : `D+${-dDay}`}
+            </span>
+          )}
         </label>
       </div>
 
@@ -141,13 +166,15 @@ function Todo(props) {
             setNewCategory(props.category || "");
             setEditing(true);
           }}
-          ref={editButtonRef}>
+          ref={editButtonRef}
+        >
           수정 <span className="visually-hidden">{props.name}</span>
         </button>
         <button
           type="button"
           className="btn btn__danger"
-          onClick={() => props.deleteTask(props.id)}>
+          onClick={() => props.deleteTask(props.id)}
+        >
           삭제 <span className="visually-hidden">{props.name}</span>
         </button>
       </div>
