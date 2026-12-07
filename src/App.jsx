@@ -159,6 +159,8 @@ function App(props) {
 
   const keyword = searchQuery.trim().toLowerCase();
 
+  const now = new Date();
+  const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
   const visibleTasks = tasks
     .filter(FILTER_MAP[filter])
     .filter((task) => task.name.toLowerCase().includes(keyword))
@@ -168,7 +170,14 @@ function App(props) {
       if (!sortByDeadline) return 0;
       if (!a.date) return 1;
       if (!b.date) return -1;
-      return new Date(a.date) - new Date(b.date);
+
+      const aPast = a.date < today;
+      const bPast = b.date < today;
+      if (aPast !== bPast) return aPast ? 1 : -1;
+
+      return aPast
+        ? b.date.localeCompare(a.date)
+        : a.date.localeCompare(b.date);
     });
 
   const totalPages = Math.max(1, Math.ceil(visibleTasks.length / PAGE_SIZE));
