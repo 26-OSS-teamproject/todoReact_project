@@ -1,0 +1,5 @@
+{
+  "rewrites": [
+    { "source": "/holiday-api/:path*", "destination": "http://apis.data.go.kr/:path*" }
+  ]
+}
