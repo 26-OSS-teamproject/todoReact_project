@@ -76,7 +76,7 @@ function Form(props) {
       </div>
 
       <button type="submit" className="btn btn__primary btn__lg">
-        Add
+        추가
       </button>
     </form>
   );

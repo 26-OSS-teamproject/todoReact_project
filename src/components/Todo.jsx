@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { CATEGORY_COLORS } from "./TaskCalendar";
 
 function usePrevious(value) {
   const ref = useRef(null);
@@ -114,7 +115,15 @@ function Todo(props) {
         />
 
         <label className="todo-label" htmlFor={props.id}>
-          <span className="todo-category">{props.category}</span>
+          <span
+            className="todo-category"
+            style={  // jsx style 객체를 사용하여 카테고리 색상을 적용
+              { // 객체
+                backgroundColor: CATEGORY_COLORS[props.category],
+                borderColor: CATEGORY_COLORS[props.category],
+                color: CATEGORY_COLORS[props.category] ? "white" : undefined,
+              }
+            }>{props.category}</span>
           <span className="todo-name">{props.name}</span>
           <span className="todo-date">
             마감일: {props.date}
@@ -133,13 +142,13 @@ function Todo(props) {
             setEditing(true);
           }}
           ref={editButtonRef}>
-          Edit <span className="visually-hidden">{props.name}</span>
+          수정 <span className="visually-hidden">{props.name}</span>
         </button>
         <button
           type="button"
           className="btn btn__danger"
           onClick={() => props.deleteTask(props.id)}>
-          Delete <span className="visually-hidden">{props.name}</span>
+          삭제 <span className="visually-hidden">{props.name}</span>
         </button>
       </div>
     </div>
