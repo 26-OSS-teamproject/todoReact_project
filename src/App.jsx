@@ -37,6 +37,7 @@ function App(props) {
   const [category, setCategory] = useState("All");
   const [sortByDeadline, setSortByDeadline] = useState(false);
   const [page, setPage] = useState(1);
+  const [focusedId, setFocusedId] = useState(null);
 
   // GET : 할 일 데이터 가져오기
   async function loadTasks() {
@@ -188,12 +189,29 @@ function App(props) {
       toggleTaskCompleted={toggleTaskCompleted}
       deleteTask={deleteTask}
       editTask={editTask}
+      highlighted={task.id === focusedId}
     />
   ));
 
   useEffect(() => {
     setPage(1);
   }, [filter, searchQuery, category, sortByDeadline]);
+
+  function focusTask(id) {
+    const index = visibleTasks.findIndex((task) => task.id === id);
+    if (index === -1) return;
+    setPage(Math.floor(index / PAGE_SIZE) + 1);
+    setFocusedId(id);
+  }
+
+  useEffect(() => {
+    if (!focusedId) return;
+    const target = document.getElementById(focusedId);
+    target?.scrollIntoView({ behavior: "smooth", block: "center" });
+    target?.focus({ preventScroll: true });
+    const timer = setTimeout(() => setFocusedId(null), 2000);
+    return () => clearTimeout(timer);
+  }, [focusedId, currentPage]);
 
   const filterList = FILTER_NAMES.map((name) => (
     <FilterButton
@@ -226,7 +244,11 @@ function App(props) {
           semesterEnd={SEMESTER.end}
         />
       </div>
-      <TaskCalendar tasks={visibleTasks} holidays={holidays} />
+      <TaskCalendar
+        tasks={visibleTasks}
+        holidays={holidays}
+        onSelectTask={focusTask}
+      />{" "}
       <Form addTask={addTask} />
       <SearchBar query={searchQuery} onSearch={setSearchQuery} />
       <div className="filters btn-group stack-exception">{filterList}</div>

@@ -585,3 +585,19 @@ body {
   opacity: 0.4;
   cursor: default;
 }
+
+.todo-highlight {
+  animation: todo-flash 2s ease-out;
+  border-radius: 8px;
+}
+@keyframes todo-flash {
+  0%,
+  40% {
+    background: #fff3c4;
+    box-shadow: 0 0 0 3px #f2b632;
+  }
+  100% {
+    background: transparent;
+    box-shadow: none;
+  }
+}
