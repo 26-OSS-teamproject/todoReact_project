@@ -557,3 +557,13 @@ body {
   border-color: #c8c8c8;
   color: #888;
 }
+
+.todo-done {
+  background: #f1f1f1;
+  border-radius: 8px;
+  padding: 0.8rem;
+}
+.todo-done .todo-name {
+  color: #888;
+  text-decoration: line-through;
+}

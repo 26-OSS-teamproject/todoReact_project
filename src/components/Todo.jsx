@@ -188,8 +188,17 @@ function Todo(props) {
       editButtonRef.current.focus();
     }
   }, [wasEditing, isEditing]);
+  const liClass = [
+    "todo",
+    props.completed && "todo-done",
+    props.highlighted && "todo-highlight",
+  ]
+    .filter(Boolean)
+    .join(" ");
 
-  return <li className="todo">{isEditing ? editingTemplate : viewTemplate}</li>;
+  return (
+    <li className={liClass}>{isEditing ? editingTemplate : viewTemplate}</li>
+  );
 }
 
 export default Todo;
