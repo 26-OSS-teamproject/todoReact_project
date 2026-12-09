@@ -25,6 +25,10 @@ function Form(props) {
     setName("");
     setDate("");
     setCategory("");
+    setName("");
+    setDate("");
+    setCategory("");
+    props.onDone?.();
   }
 
   function handleChange(event) {
@@ -37,7 +41,7 @@ function Form(props) {
       <div className="form-row">
         <div className="form-group">
           <label htmlFor="new-todo-input">제목</label>
-          <input
+          <input autoFocus
             type="text"
             id="new-todo-input"
             className="input input__lg"

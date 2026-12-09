@@ -38,6 +38,8 @@ function App(props) {
   const [sortByDeadline, setSortByDeadline] = useState(false);
   const [page, setPage] = useState(1);
   const [focusedId, setFocusedId] = useState(null);
+  const [showForm, setShowForm] = useState(false);
+  const [showCalendar, setShowCalendar] = useState(false);
 
   // GET : 할 일 데이터 가져오기
   async function loadTasks() {
@@ -253,12 +255,60 @@ function App(props) {
           semesterEnd={SEMESTER.end}
         />
       </div>
-      <TaskCalendar
-        tasks={visibleTasks}
-        holidays={holidays}
-        onSelectTask={focusTask}
-      />{" "}
-      <Form addTask={addTask} />
+      <div className="action-bar">
+        <button
+          type="button"
+          className={`icon-btn ${showForm ? "active" : ""}`}
+          aria-label={showForm ? "일정 추가 닫기" : "일정 추가"}
+          aria-expanded={showForm}
+          onClick={() => setShowForm(!showForm)}
+        >
+          <svg
+            className="icon-plus"
+            width="22"
+            height="22"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.5"
+            strokeLinecap="round"
+            aria-hidden="true"
+          >
+            <path d="M12 5v14M5 12h14" />
+          </svg>
+        </button>
+        <button
+          type="button"
+          className={`icon-btn ${showCalendar ? "active" : ""}`}
+          aria-label={showCalendar ? "달력 닫기" : "달력 보기"}
+          aria-expanded={showCalendar}
+          onClick={() => setShowCalendar(!showCalendar)}
+        >
+          <svg
+            width="22"
+            height="22"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            aria-hidden="true"
+          >
+            <rect x="3" y="5" width="18" height="16" rx="2" />
+            <path d="M3 10h18M8 3v4M16 3v4" />
+          </svg>
+        </button>
+      </div>
+
+      {showForm && <Form addTask={addTask} onDone={() => setShowForm(false)} />}
+
+      {showCalendar && (
+        <TaskCalendar
+          tasks={visibleTasks}
+          holidays={holidays}
+          onSelectTask={focusTask}
+        />
+      )}
       <SearchBar query={searchQuery} onSearch={setSearchQuery} />
       <div className="filters btn-group stack-exception">{filterList}</div>
       <div className="filters btn-group stack-exception">
